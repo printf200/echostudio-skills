@@ -41,11 +41,11 @@
       "versions": [
         {
           "version": "1.1.0",
-          "publishTimestamp": 1796701545,
+          "publishTimestamp": 1796701649,
           "source": {
             "type": "git",
             "url": "https://github.com/printf200/echostudio-skills",
-            "commit": "ca254f5dd6f02a9d80ab7c446c0a42d1134ed9bd"
+            "commit": "2f831f84281b27f5a98f9afad2e2344ca0820773"
           },
           "engines": {
             "dsh": ">=0.1.5"
