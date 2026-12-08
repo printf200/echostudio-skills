@@ -1,0 +1,57 @@
+{
+  "format": 1,
+  "title": {
+    "en": "EchoStudio Official Plugins",
+    "zh": "EchoStudio 官方插件源"
+  },
+  "description": {
+    "en": "Official DeepSeek Harness skill bundle by EchoStudio (Douyin playbooks & AI novel studio).",
+    "zh": "EchoStudio（创作小憩）官方 DeepSeek Harness 技能插件源：抖音起号玩法拍摄教程与网文创作工作台。"
+  },
+  "metadata": {
+    "categories": {
+      "skill": {
+        "title": {
+          "en": "Skills",
+          "zh": "技能包"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "echostudio-skills",
+      "title": {
+        "en": "EchoStudio Official Skills",
+        "zh": "EchoStudio 官方技能包（抖音起号 & 网文创作）"
+      },
+      "description": {
+        "en": "Registers EchoStudio official skills (Douyin viral playbooks/BGM/shooting tutorials & AI novel studio) on ctx.skills.",
+        "zh": "在 DeepSeek Harness 注册创作小憩官方技能包：抖音起号玩法/飙升BGM/拍摄教程与网文开书/整书体检。"
+      },
+      "icon": "icons/echostudio.svg",
+      "author": "EchoStudio",
+      "homepage": "https://www.echostudio.top/open/skills",
+      "repository": {
+        "url": "https://github.com/printf200/echostudio-skills"
+      },
+      "metadata": {
+        "category": "skill"
+      },
+      "versions": [
+        {
+          "version": "1.1.0",
+          "publishTimestamp": 1796701545,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/printf200/echostudio-skills",
+            "commit": "ca254f5dd6f02a9d80ab7c446c0a42d1134ed9bd"
+          },
+          "engines": {
+            "dsh": ">=0.1.5"
+          }
+        }
+      ]
+    }
+  ]
+}
