@@ -19,22 +19,22 @@ Official AI Agent Skills & native **DeepSeek Harness (`dsh`)** Cordis bundle by 
 
 ### 方式 1：DeepSeek Harness (`dsh`) 原生插件安装（推荐）
 
-本仓库已实现原生 `dsh.bundle`（纯 ESM 零第三方依赖、无需构建），安装后直接将两套 Skill 注册至 `ctx.skills`：
+本仓库已实现原生 `dsh.bundle`（纯 ESM 零第三方依赖、无构建 / `prepare` 脚本，免 `allowBuilds` 构建授权确认），安装后直接将两套 Skill 注册至 `ctx.skills`：
 
-1. **直接安装 Release 预构建包（推荐，免 `allowBuilds` 构建授权确认）**：
+1. **一键安装（纯 ESM 零依赖、无构建脚本，免 `allowBuilds` 确认）**：
    ```bash
-   dsh plugin --profile web add https://github.com/printf200/echostudio-skills/releases/latest/download/echostudio-skills.tgz
-   ```
-2. **从 GitHub 源码安装**：
-   ```bash
+   # 安装最新主分支
    dsh plugin --profile web add github:printf200/echostudio-skills
+
+   # 或锁定 v1.1.0 版本标签
+   dsh plugin --profile web add github:printf200/echostudio-skills#v1.1.0
    ```
-3. **在 DSH `0.2.1+` 插件市场（Discover）中添加自定义插件源**：
+2. **在 DSH `0.2.1+` 插件市场（Discover）中添加自定义插件源**：
    打开 DSH **Plugins → Experimental plugins → Custom plugin markets → Discover → Add index source**，填入：
    ```text
    https://raw.githubusercontent.com/printf200/echostudio-skills/main/market/index.json
    ```
-4. **更新与卸载**：
+3. **更新与卸载**：
    ```bash
    # 更新插件
    dsh plugin --profile web update echostudio-skills
