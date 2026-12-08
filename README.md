@@ -1,8 +1,8 @@
-# EchoStudio Official Agent Skills（创作小憩官方技能包）
+# EchoStudio Official Agent Skills（创作小憩官方技能包 / DSH Plugin）
 
-Official AI Agent Skills by **[EchoStudio（创作小憩）](https://www.echostudio.top)** — seamlessly compatible with **WorkBuddy（腾讯）**, **DeepSeek Harness (`dsh`)**, **Claude Code**, **OpenClaw / SkillHub**, and **Cursor**.
+Official AI Agent Skills & native **DeepSeek Harness (`dsh`)** Cordis bundle by **[EchoStudio（创作小憩）](https://www.echostudio.top)** — compatible with **DeepSeek Harness (`dsh`)**, **WorkBuddy（腾讯）**, **Claude Code**, **OpenClaw / SkillHub**, and **Cursor**.
 
-把 EchoStudio 的核心垂直创作能力直接装进你常用的 AI 助手：**零广告费、对话即触发、30 秒浏览器一键授权（首次连接赠 200 尝鲜积分）**，并可随时点击结果中的工作台链接回到网页端进行精修、长篇记忆管理与多角色有声书配音。
+把 EchoStudio 的核心垂直创作能力直接装进你常用的 AI 助手：**零第三方依赖免构建、对话即触发、30 秒浏览器一键授权（首次连接赠 200 尝鲜积分）**，并可随时点击结果中的工作台链接回到网页端进行精修、长篇记忆管理与多角色有声书配音。
 
 ---
 
@@ -15,30 +15,54 @@ Official AI Agent Skills by **[EchoStudio（创作小憩）](https://www.echostu
 
 ---
 
-## 🚀 快速安装指南
+## 🚀 安装指南
 
-### 方式 1：WorkBuddy（腾讯桌面 AI Agent）
+### 方式 1：DeepSeek Harness (`dsh`) 原生插件安装（推荐）
+
+本仓库已实现原生 `dsh.bundle`（纯 ESM 零第三方依赖、无需构建），安装后直接将两套 Skill 注册至 `ctx.skills`：
+
+1. **直接安装 Release 预构建包（推荐，免 `allowBuilds` 构建授权确认）**：
+   ```bash
+   dsh plugin --profile web add https://github.com/printf200/echostudio-skills/releases/latest/download/echostudio-skills.tgz
+   ```
+2. **从 GitHub 源码安装**：
+   ```bash
+   dsh plugin --profile web add github:printf200/echostudio-skills
+   ```
+3. **在 DSH `0.2.1+` 插件市场（Discover）中添加自定义插件源**：
+   打开 DSH **Plugins → Experimental plugins → Custom plugin markets → Discover → Add index source**，填入：
+   ```text
+   https://raw.githubusercontent.com/printf200/echostudio-skills/main/market/index.json
+   ```
+4. **更新与卸载**：
+   ```bash
+   # 更新插件
+   dsh plugin --profile web update echostudio-skills
+
+   # 卸载插件
+   dsh plugin --profile web remove echostudio-skills
+   ```
+
+> 提示：若使用 DeepSeek Harness 桌面端（Desktop）或在项目独立目录挂载 Skill，也可使用下方 `install.sh` 直接写入 `~/.dsh/skills/` 或 `.agents/skills/`。
+
+### 方式 2：WorkBuddy（腾讯桌面 AI Agent）
 1. 下载所需 Skill 的 ZIP 包：
    - [下载 echostudio-douyin-hot.zip](https://raw.githubusercontent.com/printf200/echostudio-skills/main/dist/echostudio-douyin-hot.zip)
    - [下载 echostudio-novel-studio.zip](https://raw.githubusercontent.com/printf200/echostudio-skills/main/dist/echostudio-novel-studio.zip)
 2. 打开 WorkBuddy 客户端 → 左侧菜单 **「专家 · 技能 · 连接器 → 上传技能」**，直接上传 `.zip` 文件即可。
 
-### 方式 2：DeepSeek Harness (`dsh`) 一键安装
-默认安装全部 2 套官方 Skill 到 `~/.dsh/skills`：
+### 方式 3：一键脚本安装（DSH 技能目录 / Claude Code / 项目本地）
 ```bash
+# 默认安装全部 2 套官方 Skill 到 ~/.dsh/skills
 curl -fsSL https://raw.githubusercontent.com/printf200/echostudio-skills/main/install.sh | bash
-```
-只安装单个 Skill（例如抖音热点）：
-```bash
-curl -fsSL https://raw.githubusercontent.com/printf200/echostudio-skills/main/install.sh | bash -s -- echostudio-douyin-hot --target dsh
-```
 
-### 方式 3：Claude Code / 项目本地 `.agents/skills`
-```bash
-# 安装到 ~/.claude/skills
+# DeepSeek Harness 仅安装单个 Skill
+curl -fsSL https://raw.githubusercontent.com/printf200/echostudio-skills/main/install.sh | bash -s -- echostudio-douyin-hot --target dsh
+
+# Claude Code（~/.claude/skills）
 curl -fsSL https://raw.githubusercontent.com/printf200/echostudio-skills/main/install.sh | bash -s -- all --target claude
 
-# 或安装到当前项目 ./.agents/skills
+# 当前项目本地（./.agents/skills）
 curl -fsSL https://raw.githubusercontent.com/printf200/echostudio-skills/main/install.sh | bash -s -- all --target project
 ```
 
@@ -48,13 +72,11 @@ git clone https://github.com/printf200/echostudio-skills.git
 cp -r echostudio-skills/skills/* ~/.dsh/skills/
 ```
 
-> 运行前置条件：本地需具备 **Node.js 18+**（脚本零第三方 npm 依赖，开箱即用）。
-
 ---
 
 ## ⚡ 30 秒配置 API Key（自动跳转官网一键授权）
 
-安装完成后，**不需要手找后台或手动复制环境变量**。直接在 WorkBuddy / DeepSeek Harness / Claude Code 中对助手说一句：
+安装完成后，**不需要手找后台或手动复制环境变量**。直接在 DeepSeek Harness / WorkBuddy / Claude Code 中对助手说一句：
 
 > **「怎么配置 EchoStudio API Key？」**
 
@@ -78,6 +100,21 @@ cp -r echostudio-skills/skills/* ~/.dsh/skills/
   - 「帮我生成 3 个男频都市悬疑开书灵感和爆款书名」
   - 「在 EchoStudio 帮我立项建一本新小说，并返回网页编辑器链接」
   - 「看看 EchoStudio 广场上有哪些 AI 影视制作和网文创作 Skill」
+
+---
+
+## 🛡️ 权限、兼容性与安全说明
+
+- **支持版本**：DeepSeek Harness `>=0.1.5`（兼容 `dsh web` 与 Desktop profile），本地运行环境需 **Node.js `>=18.0.0`**（纯 ESM、零第三方依赖）。
+- **外部网络请求**：仅与 EchoStudio 官方域名 `https://www.echostudio.top/api/open/v1/*` 及授权页 `https://www.echostudio.top/open/connect` 通信。
+- **本地文件读写**：仅读写 `~/.echostudio/credentials.json`（权限 `0600`，保存个人 API Key）及插件目录内自带 `SKILL.md` / `scripts/echostudio_cli.mjs`；无遥测、不采集或读取用户工作区其他文件。
+- **开源协议**：[Apache-2.0 License](LICENSE)
+
+---
+
+## 📋 插件市场收录声明
+
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
 
 ---
 

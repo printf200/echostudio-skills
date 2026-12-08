@@ -1,0 +1,5 @@
+# EchoStudio DeepSeek Harness profile bundle: registers every skills/<name>/SKILL.md
+# in this package on ctx.skills. Applied after @deepseek-ai/dsh-base.
+- insert:
+    - id: echostudio-skills
+      name: echostudio-skills

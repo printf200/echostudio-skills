@@ -1,0 +1,47 @@
+{
+  "name": "echostudio-skills",
+  "version": "1.1.0",
+  "description": "DeepSeek Harness bundle that registers EchoStudio official creator skills (Douyin playbooks/BGM/shooting tutorials & AI novel studio) on ctx.skills.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "skills",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/dsh-bundle.test.mjs"
+  },
+  "license": "Apache-2.0",
+  "author": "EchoStudio",
+  "homepage": "https://www.echostudio.top/open/skills",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/printf200/echostudio-skills.git"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "dsh-skill",
+    "agent-skills",
+    "echostudio",
+    "douyin",
+    "novel"
+  ],
+  "engines": {
+    "node": ">=18.0.0",
+    "dsh": ">=0.1.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
