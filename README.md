@@ -6,12 +6,12 @@ Official AI Agent Skills & native **DeepSeek Harness (`dsh`)** Cordis bundle by 
 
 ---
 
-## 📦 包含 Skill 清单（v1.1.0）
+## 📦 包含 Skill 清单（v1.2.0）
 
 | Skill 标识 | 名称 | 核心能力 | 免费匿名尝鲜 | WorkBuddy 导入包 |
 |---|---|---|---|---|
-| [`echostudio-douyin-hot`](skills/echostudio-douyin-hot/SKILL.md) | **抖音起号玩法与零基础拍摄教程** | 6 大真实起号玩法（含手势舞/换装转场/口播）、热门与飙升 BGM 榜、可拍热点筛选、0 积分 AI 导演 3 角度策划、30% 免费试看、逐镜头跟拍脚本与 7 天日更排期包 | 每日 3 次查热榜 / 玩法 / BGM | [`dist/echostudio-douyin-hot.zip`](dist/echostudio-douyin-hot.zip) |
-| [`echostudio-novel-studio`](skills/echostudio-novel-studio/SKILL.md) | **网文开书 · 写章 · 整书体检** | 网文开书灵感生成、爆款书名候选、一键云端立项建书、发起整书体检、检索站内公开 Skill 广场（含 23 项 AI 影视开源 Skill） | 每日 2 次生成开书灵感 + 免费检索公开 Skill | [`dist/echostudio-novel-studio.zip`](dist/echostudio-novel-studio.zip) |
+| [`echostudio-douyin-hot`](skills/echostudio-douyin-hot/SKILL.md) | **抖音起号玩法与零基础拍摄教程** | 6 大起号玩法 + 玩法分类检索 + 热门飙升 BGM + 抖音链接/口令解析 + 0 积分 3 角度策划 + 异步自动等待完成的逐镜头跟拍脚本 + 30% 试看解锁 + 0 积分导演微调 + Markdown 导出 + 7 天排期与抖音绑定作品同步 | 每日 3 次查热榜 / 玩法 / BGM | [`dist/echostudio-douyin-hot.zip`](dist/echostudio-douyin-hot.zip) |
+| [`echostudio-novel-studio`](skills/echostudio-novel-studio/SKILL.md) | **网文开书 · 写章 · 整书体检** | 严格对齐线上 **SmartWriter** 正常创作流：开书灵感/爆款书名、合规建书（自动启用创作中枢 + 第 1 章）、总纲/世界观/卷纲/角色落库（`setup-book` / `init-foundation`）、章纲规划、SmartWriter 写章管线（快写/精修）、37 维审校与修订、设定记忆同步、AI 封面组装生成与 Copilot 助手对话 | 每日 2 次生成开书灵感 + 免费检索公开 Skill | [`dist/echostudio-novel-studio.zip`](dist/echostudio-novel-studio.zip) |
 
 ---
 
@@ -26,8 +26,8 @@ Official AI Agent Skills & native **DeepSeek Harness (`dsh`)** Cordis bundle by 
    # 安装最新主分支
    dsh plugin --profile web add github:printf200/echostudio-skills
 
-   # 或锁定 v1.1.0 版本标签
-   dsh plugin --profile web add github:printf200/echostudio-skills#v1.1.0
+   # 或锁定 v1.2.0 版本标签
+   dsh plugin --profile web add github:printf200/echostudio-skills#v1.2.0
    ```
 2. **在 DSH `0.2.1+` 插件市场（Discover）中添加自定义插件源**：
    打开 DSH **Plugins → Experimental plugins → Custom plugin markets → Discover → Add index source**，填入：
@@ -92,13 +92,14 @@ cp -r echostudio-skills/skills/* ~/.dsh/skills/
 ## 💬 装完后可以直接这样问
 
 - **抖音起号 / 短视频复刻**：
-  - 「帮我查今天最适合新手拍的抖音可拍热点」
+  - 「帮我查今天最适合新手拍的抖音可拍热点和玩法分类墙」
   - 「把手势舞玩法路线图和当下飙升 BGM 列给我」
-  - 「围绕‘星期几变装’先给我出 3 个翻拍角度（0 积分），选中后再生成逐镜头教程」
-  - 「帮我制定美妆护肤号 7 天日更起号排期」
+  - 「帮我解析这条抖音视频链接，先出 3 个翻拍角度，再等完整逐镜头教程生成出来」
+  - 「帮我制定美妆护肤号 7 天日更起号排期，并查看我绑定的抖音账号最近作品」
 - **网文创作 / AI 影视工具**：
   - 「帮我生成 3 个男频都市悬疑开书灵感和爆款书名」
-  - 「在 EchoStudio 帮我立项建一本新小说，并返回网页编辑器链接」
+  - 「在 EchoStudio 帮我建一本新小说，初始化世界观、角色和第 1 章并按 SmartWriter 写章」
+  - 「帮我用精修模式写第 2 章、自动生成封面并和 Copilot 讨论第 3 章卡点」
   - 「看看 EchoStudio 广场上有哪些 AI 影视制作和网文创作 Skill」
 
 ---

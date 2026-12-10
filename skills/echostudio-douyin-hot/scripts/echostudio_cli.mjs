@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * EchoStudio Open Skill CLI (Zero external dependencies, Node 18+)
- * Supports WorkBuddy, DeepSeek Harness (dsh), Claude Code, OpenClaw, Cursor.
+ * EchoStudio Douyin Hot Open Skill CLI v1.2.0 (Zero external dependencies, Node 18+)
+ * Aligned with EchoStudio Platform v26.1.86 & douyin-hot v2.2.6.
  */
 import { spawn } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -15,6 +15,7 @@ const DEFAULT_BASE_URL = (process.env.ECHOSTUDIO_BASE_URL || "https://www.echost
 const CRED_DIR = join(homedir(), ".echostudio");
 const CRED_FILE = join(CRED_DIR, "credentials.json");
 const DEFAULT_SKILL = "echostudio-douyin-hot";
+const TERMINAL_TUTORIAL_STATUSES = new Set(["completed", "failed", "refunded"]);
 
 function parseArgs(argv) {
     const [cmd, ...rest] = argv;
@@ -23,6 +24,11 @@ function parseArgs(argv) {
     for (let i = 0; i < rest.length; i += 1) {
         const cur = rest[i];
         if (cur.startsWith("--")) {
+            const eqIdx = cur.indexOf("=");
+            if (eqIdx > 2) {
+                flags[cur.slice(2, eqIdx)] = cur.slice(eqIdx + 1);
+                continue;
+            }
             const key = cur.slice(2);
             const next = rest[i + 1];
             if (next && !next.startsWith("--")) {
@@ -95,7 +101,11 @@ function openBrowser(url) {
     }
 }
 
-async function apiRequest(method, path, { body, channel = "workbuddy", ref = "" } = {}) {
+async function apiRequest(
+    method,
+    path,
+    { body, channel = "workbuddy", ref = "", timeoutMs = 120_000 } = {},
+) {
     const apiKey = getApiKey();
     const headers = {
         "Content-Type": "application/json",
@@ -104,10 +114,12 @@ async function apiRequest(method, path, { body, channel = "workbuddy", ref = "" 
     if (ref) headers["X-EchoStudio-Ref"] = ref;
     if (apiKey) headers["Authorization"] = `Bearer ${apiKey}`;
 
+    const hasBody = method === "POST" || method === "PUT" || method === "PATCH";
     const resp = await fetch(`${DEFAULT_BASE_URL}${path}`, {
         method,
         headers,
-        body: method === "POST" ? JSON.stringify(body ?? {}) : undefined,
+        body: hasBody ? JSON.stringify(body ?? {}) : undefined,
+        signal: AbortSignal.timeout(timeoutMs),
     });
     const text = await resp.text();
     let json = null;
@@ -117,6 +129,39 @@ async function apiRequest(method, path, { body, channel = "workbuddy", ref = "" 
         json = { raw: text };
     }
     return { status: resp.status, ok: resp.ok, json };
+}
+
+function exitResult(res) {
+    console.log(JSON.stringify(res.json, null, 2));
+    process.exit(res.ok ? 0 : 1);
+}
+
+async function waitForTutorialCompletion(tutorialId, initialPayload, { channel, ref, timeoutSec = 120 }) {
+    const deadline = Date.now() + Math.max(10, timeoutSec) * 1000;
+    let latestResponse = initialPayload;
+    while (Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 3000));
+        const polled = await apiRequest(
+            "GET",
+            `/api/open/v1/douyin-hot/tutorials/${encodeURIComponent(tutorialId)}`,
+            { channel, ref },
+        );
+        if (!polled.ok) continue;
+        latestResponse = polled.json;
+        const inner = polled.json?.data ?? polled.json;
+        const detail = inner?.result ?? inner;
+        const status = String(detail?.status ?? "").toLowerCase();
+        if (TERMINAL_TUTORIAL_STATUSES.has(status)) {
+            return { timedOut: false, status, response: latestResponse };
+        }
+    }
+    const inner = latestResponse?.data ?? latestResponse;
+    const detail = inner?.result ?? inner;
+    return {
+        timedOut: true,
+        status: String(detail?.status ?? "pending"),
+        response: latestResponse,
+    };
 }
 
 async function handleConnect(flags) {
@@ -233,20 +278,22 @@ async function main() {
             process.exit(1);
         }
         saveApiKey(key, { channel });
-        console.log(JSON.stringify({ ok: true, savedTo: CRED_FILE, prefix: `${key.slice(0, 12)}...${key.slice(-4)}` }));
+        console.log(
+            JSON.stringify({
+                ok: true,
+                savedTo: CRED_FILE,
+                prefix: `${key.slice(0, 12)}...${key.slice(-4)}`,
+            }),
+        );
         return;
     }
 
     if (cmd === "me") {
-        const res = await apiRequest("GET", "/api/open/v1/me", { channel, ref });
-        console.log(JSON.stringify(res.json, null, 2));
-        process.exit(res.ok ? 0 : 1);
+        exitResult(await apiRequest("GET", "/api/open/v1/me", { channel, ref }));
     }
 
     if (cmd === "playbooks") {
-        const res = await apiRequest("GET", "/api/open/v1/douyin-hot/playbooks", { channel, ref });
-        console.log(JSON.stringify(res.json, null, 2));
-        process.exit(res.ok ? 0 : 1);
+        exitResult(await apiRequest("GET", "/api/open/v1/douyin-hot/playbooks", { channel, ref }));
     }
 
     if (cmd === "music") {
@@ -256,13 +303,13 @@ async function main() {
         if (flags.keyword) qs.set("keyword", flags.keyword);
         if (flags.limit) qs.set("limit", flags.limit);
         const queryStr = qs.toString();
-        const res = await apiRequest(
-            "GET",
-            `/api/open/v1/douyin-hot/music${queryStr ? `?${queryStr}` : ""}`,
-            { channel, ref },
+        exitResult(
+            await apiRequest(
+                "GET",
+                `/api/open/v1/douyin-hot/music${queryStr ? `?${queryStr}` : ""}`,
+                { channel, ref },
+            ),
         );
-        console.log(JSON.stringify(res.json, null, 2));
-        process.exit(res.ok ? 0 : 1);
     }
 
     if (cmd === "trends") {
@@ -273,13 +320,55 @@ async function main() {
         if (flags["shootable-only"] === "true") qs.set("shootableOnly", "true");
         if (flags.limit) qs.set("limit", flags.limit);
         const queryStr = qs.toString();
-        const res = await apiRequest(
-            "GET",
-            `/api/open/v1/douyin-hot/trends${queryStr ? `?${queryStr}` : ""}`,
-            { channel, ref },
+        exitResult(
+            await apiRequest(
+                "GET",
+                `/api/open/v1/douyin-hot/trends${queryStr ? `?${queryStr}` : ""}`,
+                { channel, ref },
+            ),
         );
-        console.log(JSON.stringify(res.json, null, 2));
-        process.exit(res.ok ? 0 : 1);
+    }
+
+    if (cmd === "play-categories") {
+        exitResult(
+            await apiRequest("GET", "/api/open/v1/douyin-hot/play-categories", { channel, ref }),
+        );
+    }
+
+    if (cmd === "search") {
+        const qs = new URLSearchParams();
+        if (flags.keyword || positional[0]) qs.set("keyword", flags.keyword || positional[0]);
+        if (flags["play-style"]) qs.set("playStyle", flags["play-style"]);
+        if (flags["shootable-only"] === "true") qs.set("shootableOnly", "true");
+        if (flags["sort-by"]) qs.set("sortBy", flags["sort-by"]);
+        const queryStr = qs.toString();
+        exitResult(
+            await apiRequest(
+                "GET",
+                `/api/open/v1/douyin-hot/search${queryStr ? `?${queryStr}` : ""}`,
+                { channel, ref },
+            ),
+        );
+    }
+
+    if (cmd === "parse-link") {
+        const rawInput = flags.url || flags["raw-input"] || flags.text || positional[0];
+        if (!rawInput) {
+            console.error(
+                JSON.stringify({
+                    ok: false,
+                    message: "请提供 --url <抖音链接或分享口令>",
+                }),
+            );
+            process.exit(1);
+        }
+        exitResult(
+            await apiRequest("POST", "/api/open/v1/douyin-hot/parse-link", {
+                body: { rawInput },
+                channel,
+                ref,
+            }),
+        );
     }
 
     if (cmd === "angles") {
@@ -291,13 +380,13 @@ async function main() {
             creatorIdentity: flags["creator-identity"],
             stylePreference: flags.style,
         });
-        const res = await apiRequest("POST", "/api/open/v1/douyin-hot/angles", {
-            body,
-            channel,
-            ref,
-        });
-        console.log(JSON.stringify(res.json, null, 2));
-        process.exit(res.ok ? 0 : 1);
+        exitResult(
+            await apiRequest("POST", "/api/open/v1/douyin-hot/angles", {
+                body,
+                channel,
+                ref,
+            }),
+        );
     }
 
     if (cmd === "tutorial") {
@@ -315,23 +404,164 @@ async function main() {
         }
         const body = compactObject({
             topicId,
+            musicId: flags["music-id"],
             customKeyword: customKeyword || (!topicId && !sourceVideoUrl ? positional[0] : undefined),
             sourceVideoUrl,
+            sourceMode: flags["source-mode"],
             playbookKey: flags["playbook-key"],
+            playStyle: flags["play-style"],
+            shootMode: flags["shoot-mode"],
             appearanceMode: flags["appearance-mode"],
+            personaIndustry: flags.industry || flags["persona-industry"],
+            personaGoal: flags.goal || flags["persona-goal"],
+            durationSec: flags["duration-sec"] ? Number(flags["duration-sec"]) : undefined,
+            scene: flags.scene,
             stylePreference: flags.style,
             selectedAngleTitle: flags["angle-title"],
             selectedAngleIdea: flags["angle-idea"],
             selectedAngleHook: flags["angle-hook"],
+            force: flags.force === "true" ? true : undefined,
             preview: flags.preview === "true" ? true : undefined,
         });
-        const res = await apiRequest("POST", "/api/open/v1/douyin-hot/tutorial", {
+        const created = await apiRequest("POST", "/api/open/v1/douyin-hot/tutorial", {
             body,
             channel,
             ref,
         });
-        console.log(JSON.stringify(res.json, null, 2));
-        process.exit(res.ok ? 0 : 1);
+        if (!created.ok) {
+            exitResult(created);
+        }
+
+        const inner = created.json?.data ?? created.json;
+        const createdTutorial = inner?.result ?? inner;
+        const tutorialId = createdTutorial?.id;
+        const initialStatus = String(createdTutorial?.status ?? "").toLowerCase();
+        const noWait = flags["no-wait"] === "true";
+
+        if (!noWait && tutorialId && !TERMINAL_TUTORIAL_STATUSES.has(initialStatus)) {
+            const timeoutSec = flags["wait-timeout"] ? Number(flags["wait-timeout"]) : 120;
+            const waited = await waitForTutorialCompletion(tutorialId, created.json, {
+                channel,
+                ref,
+                timeoutSec,
+            });
+            const finalJson = waited.response;
+            if (finalJson && typeof finalJson === "object") {
+                const target = finalJson.data ?? finalJson;
+                target._meta = {
+                    ...(target._meta ?? {}),
+                    ...(inner?._meta ?? {}),
+                    pollingTimedOut: waited.timedOut,
+                    finalStatus: waited.status,
+                };
+            }
+            console.log(JSON.stringify(finalJson, null, 2));
+            process.exit(waited.status === "failed" ? 1 : 0);
+        }
+
+        exitResult(created);
+    }
+
+    if (cmd === "tutorials") {
+        const qs = new URLSearchParams();
+        if (flags.page) qs.set("page", flags.page);
+        if (flags["page-size"]) qs.set("pageSize", flags["page-size"]);
+        if (flags["only-favorite"] === "true") qs.set("onlyFavorite", "true");
+        if (flags["playbook-key"]) qs.set("playbookKey", flags["playbook-key"]);
+        const queryStr = qs.toString();
+        exitResult(
+            await apiRequest(
+                "GET",
+                `/api/open/v1/douyin-hot/tutorials${queryStr ? `?${queryStr}` : ""}`,
+                { channel, ref },
+            ),
+        );
+    }
+
+    if (cmd === "tutorial-detail") {
+        const id = flags.id || flags["tutorial-id"] || positional[0];
+        if (!id) {
+            console.error(JSON.stringify({ ok: false, message: "请提供 --id <教程ID>" }));
+            process.exit(1);
+        }
+        exitResult(
+            await apiRequest("GET", `/api/open/v1/douyin-hot/tutorials/${encodeURIComponent(id)}`, {
+                channel,
+                ref,
+            }),
+        );
+    }
+
+    if (cmd === "unlock-tutorial") {
+        const id = flags.id || flags["tutorial-id"] || positional[0];
+        if (!id) {
+            console.error(JSON.stringify({ ok: false, message: "请提供 --id <教程ID>" }));
+            process.exit(1);
+        }
+        const unlocked = await apiRequest(
+            "POST",
+            `/api/open/v1/douyin-hot/tutorials/${encodeURIComponent(id)}/unlock`,
+            { body: {}, channel, ref },
+        );
+        if (!unlocked.ok) {
+            exitResult(unlocked);
+        }
+        const inner = unlocked.json?.data ?? unlocked.json;
+        const resPayload = inner?.result ?? inner;
+        const status = String(resPayload?.status ?? "").toLowerCase();
+        const noWait = flags["no-wait"] === "true";
+        if (!noWait && !TERMINAL_TUTORIAL_STATUSES.has(status)) {
+            const timeoutSec = flags["wait-timeout"] ? Number(flags["wait-timeout"]) : 120;
+            const waited = await waitForTutorialCompletion(id, unlocked.json, {
+                channel,
+                ref,
+                timeoutSec,
+            });
+            console.log(JSON.stringify(waited.response, null, 2));
+            process.exit(waited.status === "failed" ? 1 : 0);
+        }
+        exitResult(unlocked);
+    }
+
+    if (cmd === "refine-tutorial") {
+        const id = flags.id || flags["tutorial-id"] || positional[0];
+        const instruction = flags.instruction || flags.prompt || positional[1];
+        if (!id || !instruction) {
+            console.error(
+                JSON.stringify({
+                    ok: false,
+                    message: "请提供 --id <教程ID> 和 --instruction <微调要求>",
+                }),
+            );
+            process.exit(1);
+        }
+        exitResult(
+            await apiRequest(
+                "POST",
+                `/api/open/v1/douyin-hot/tutorials/${encodeURIComponent(id)}/refine`,
+                {
+                    body: { instruction },
+                    channel,
+                    ref,
+                    timeoutMs: 180_000,
+                },
+            ),
+        );
+    }
+
+    if (cmd === "export-tutorial") {
+        const id = flags.id || flags["tutorial-id"] || positional[0];
+        if (!id) {
+            console.error(JSON.stringify({ ok: false, message: "请提供 --id <教程ID>" }));
+            process.exit(1);
+        }
+        exitResult(
+            await apiRequest(
+                "GET",
+                `/api/open/v1/douyin-hot/tutorials/${encodeURIComponent(id)}/export`,
+                { channel, ref },
+            ),
+        );
     }
 
     if (cmd === "weekly-plan") {
@@ -352,19 +582,69 @@ async function main() {
             seedKeyword: flags["seed-keyword"],
             stylePreference: flags.style,
         });
-        const res = await apiRequest("POST", "/api/open/v1/douyin-hot/weekly-plan", {
-            body,
-            channel,
-            ref,
-        });
-        console.log(JSON.stringify(res.json, null, 2));
-        process.exit(res.ok ? 0 : 1);
+        exitResult(
+            await apiRequest("POST", "/api/open/v1/douyin-hot/weekly-plan", {
+                body,
+                channel,
+                ref,
+                timeoutMs: 180_000,
+            }),
+        );
+    }
+
+    if (cmd === "weekly-plans") {
+        exitResult(
+            await apiRequest("GET", "/api/open/v1/douyin-hot/weekly-plans", { channel, ref }),
+        );
+    }
+
+    if (cmd === "oauth-status") {
+        exitResult(
+            await apiRequest("GET", "/api/open/v1/douyin-hot/oauth/status", { channel, ref }),
+        );
+    }
+
+    if (cmd === "oauth-videos") {
+        const qs = new URLSearchParams();
+        if (flags.cursor) qs.set("cursor", flags.cursor);
+        if (flags.count) qs.set("count", flags.count);
+        const queryStr = qs.toString();
+        exitResult(
+            await apiRequest(
+                "GET",
+                `/api/open/v1/douyin-hot/oauth/videos${queryStr ? `?${queryStr}` : ""}`,
+                { channel, ref },
+            ),
+        );
     }
 
     console.log(
         JSON.stringify(
             {
-                usage: "node scripts/echostudio_cli.mjs <connect|set-key|me|playbooks|music|trends|angles|tutorial|weekly-plan> [options]",
+                version: "1.2.0",
+                usage: "node scripts/echostudio_cli.mjs <command> [options]",
+                commands: [
+                    "connect",
+                    "set-key",
+                    "me",
+                    "playbooks",
+                    "music",
+                    "trends",
+                    "play-categories",
+                    "search",
+                    "parse-link",
+                    "angles",
+                    "tutorial",
+                    "tutorials",
+                    "tutorial-detail",
+                    "unlock-tutorial",
+                    "refine-tutorial",
+                    "export-tutorial",
+                    "weekly-plan",
+                    "weekly-plans",
+                    "oauth-status",
+                    "oauth-videos",
+                ],
             },
             null,
             2,

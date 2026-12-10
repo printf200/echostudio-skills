@@ -1,7 +1,7 @@
 {
   "name": "echostudio-skills",
-  "version": "1.1.0",
-  "description": "DeepSeek Harness bundle that registers EchoStudio official creator skills (Douyin playbooks/BGM/shooting tutorials & AI novel studio) on ctx.skills.",
+  "version": "1.2.0",
+  "description": "DeepSeek Harness bundle that registers EchoStudio official creator skills (Douyin playbooks/BGM/shooting tutorials & SmartWriter AI novel studio) on ctx.skills.",
   "type": "module",
   "main": "index.js",
   "exports": {
