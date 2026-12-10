@@ -26,8 +26,8 @@
         "zh": "EchoStudio 官方技能包（抖音起号 & 网文创作）"
       },
       "description": {
-        "en": "Registers EchoStudio official skills (Douyin viral playbooks/BGM/shooting tutorials & AI novel studio) on ctx.skills.",
-        "zh": "在 DeepSeek Harness 注册创作小憩官方技能包：抖音起号玩法/飙升BGM/拍摄教程与网文开书/整书体检。"
+        "en": "Registers EchoStudio official skills (Douyin playbooks/BGM/link-parse/async shooting tutorials & SmartWriter full novel workflow) on ctx.skills.",
+        "zh": "在 DeepSeek Harness 注册创作小憩官方技能包：抖音起号玩法/链接解析/教程微调导出 与 网文 SmartWriter 全链路写作/AI封面/Copilot。"
       },
       "icon": "icons/echostudio.svg",
       "author": "EchoStudio",
@@ -39,6 +39,18 @@
         "category": "skill"
       },
       "versions": [
+        {
+          "version": "1.2.0",
+          "publishTimestamp": 1796894092,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/printf200/echostudio-skills",
+            "commit": "35cd92a9fc43fa32411c1d54058220dc0c45443f"
+          },
+          "engines": {
+            "dsh": ">=0.1.5"
+          }
+        },
         {
           "version": "1.1.0",
           "publishTimestamp": 1796701649,

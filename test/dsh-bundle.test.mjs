@@ -131,7 +131,7 @@ test("market/index.json (when present) conforms to DSH format-1 market specifica
   assert.ok(Array.isArray(plugin.versions) && plugin.versions.length >= 1);
 
   const v = plugin.versions[0];
-  assert.equal(v.version, "1.1.0");
+  assert.equal(v.version, "1.2.0");
   assert.ok(Number.isInteger(v.publishTimestamp) && v.publishTimestamp > 0 && v.publishTimestamp < 1e11);
   assert.equal(v.source?.type, "git");
   assert.match(v.source?.commit ?? "", /^[0-9a-f]{40}$/);
